@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c45">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MJ Properties Locations</title>
+<meta name="claude:search" content="A phone friendly list of MJ Properties houses in Bashundhara. Search by house or block, then copy or send the address, map link, caretaker contact and bKash number on WhatsApp.">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#eef1ee;--card:#fff;--ink:#17261f;--soft:#52645b;--sign:#0f5c45;--signink:#fff;--line:#cfd8d2;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101713;--card:#19231e;--ink:#e8efea;--soft:#a4b5ac;--sign:#1d7a5d;--line:#31423a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101713;--card:#19231e;--ink:#e8efea;--soft:#a4b5ac;--sign:#1d7a5d;--line:#31423a}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:4px 0 12px}
+input[type=search]{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label{display:flex;gap:8px;align-items:center;margin:12px 0;color:var(--soft)}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+h2{margin:0;padding:10px 14px;background:var(--sign);color:var(--signink);font-size:1.1rem;display:flex;justify-content:space-between;gap:8px}
+article p{margin:10px 14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px}
+.row>*{padding:11px;border-radius:8px;border:1px solid var(--sign);font:600 .95rem system-ui,sans-serif;text-align:center;text-decoration:none;color:var(--ink);background:transparent;cursor:pointer}
+.row .main{background:var(--sign);color:var(--signink)}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>MJ Properties Locations</h1>
+<input type="search" id="q" placeholder="Search house, block or caretaker" aria-label="Search">
+<label><input type="checkbox" id="pay" checked> Include bKash number in message</label>
+<div id="list"></div>
+</main>
+<script>
+const BKASH="+880 1709-113550";
+const H=[
+["House 108","House #108, Road 3, Block J","J","Shuvonkor","01768004767","https://maps.app.goo.gl/7NwKUZbGt2btYkuT7?g_st=ac"],
+["House 359","Level 2, House #359, Road 6, Block F","F","Jinnah","+880 1985-496400","https://maps.google.com/?q=23.821089,90.431992"],
+["Atiq Palace (Duplex)","Level 6 and 7, House #643, Road #5, Block G","G","Ashraful","+880 1705-895373","https://maps.app.goo.gl/xiHoNTtPQ35wjeRQA?g_st=ac"],
+["House 634","House #634, Road #5, Block G","G","Momotaz","+880 1810-887609","https://maps.app.goo.gl/PHVWLgaRhEoCwkhu8?g_st=ac"],
+["Drik House","Level 8, House #103, Road #4, Block C","C","Rakib","+880 1631-276654","https://maps.app.goo.gl/wUxVJ9JnRGT7mQAC6"],
+["House 653","House #653, Road #3, Block G","G","Al Amin","+880 1568-629094","https://maps.app.goo.gl/JdrmFkvaG8NhS4kQ7"],
+["Whitewood House (Duplex)","House #498, Road #21, Block L","L","Liton","+880 1781-087229","https://maps.app.goo.gl/eWPmTst3FoJgrJHs8"]];
+const $=id=>document.getElementById(id);
+const addr=h=>h[1]+", Bashundhara R/A, Dhaka";
+const msg=h=>`MJ Properties\n${h[0]}\n\nAddress: ${addr(h)}\n\nLocation map: ${h[5]}\n\nWhen you arrive, call: ${h[3]} (Caretaker)\n${h[4]}`+($("pay").checked?`\n\nbKash (Personal): ${BKASH}`:"");
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function fallback(t){const a=el("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();return ok}
+async function copy(t,b){let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){ok=fallback(t)}b.textContent=ok?"Copied":"Copy failed";setTimeout(()=>b.textContent="Copy message",1500)}
+function link(text,url,cls){const a=el("a",text,cls);a.href=url;a.target="_blank";a.rel="noopener";return a}
+function render(){
+ const q=$("q").value.toLowerCase().trim();$("list").textContent="";
+ H.filter(h=>`${h[0]} ${h[1]} ${h[3]}`.toLowerCase().includes(q)).forEach(h=>{
+  const c=el("article"),t=el("h2");t.append(el("span",h[0]),el("span","Block "+h[2]));
+  const r=el("div","","row"),b=el("button","Copy message","main");
+  b.onclick=()=>copy(msg(h),b);
+  const w=link("Send on WhatsApp","#");w.onclick=()=>{w.href="https://wa.me/?text="+encodeURIComponent(msg(h))};
+  r.append(b,w,link("Open map",h[5]),link("Call "+h[3],"tel:"+h[4].replace(/[^+\d]/g,"")));
+  c.append(t,el("p",addr(h)),el("p","bKash (Personal): "+BKASH),r);$("list").append(c);
+ });
+ if(!$("list").children.length)$("list").append(el("p","No house found. Try a house number or block letter."));
+}
+$("q").oninput=render;render();
+if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
